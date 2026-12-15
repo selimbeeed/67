@@ -26,6 +26,11 @@ jobs:
         run: |
           unzip SpotifyHudAndroid_Source.zip -d project
 
+      - name: Fix missing Uri import
+        run: |
+          FILE=project/SpotifyHudAndroid/app/src/main/java/com/sixseven/spotifybridge/MainActivity.kt
+          sed -i '/^package /a import android.net.Uri' "$FILE"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
