@@ -1,17 +1,49 @@
 
-      - name: Build APK
+name: Android Spotify HUD Oluşturma
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "SpotifyHudAndroid_Source.zip"
+      - ".github/workflows/build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: ZIP dosyasını aç
         run: |
-          echo "Gradle dosyaları aranıyor..."
-          find project -type f \( -name gradlew -o -name build.gradle -o -name build.gradle.kts \)
+          unzip SpotifyHudAndroid_Source.zip -d project
 
-          GRADLEW=$(find project -type f -name gradlew | head -n 1)
+      - name: Gradle Wrapper ara
+        id: gradle
+        run: |
+          find project -name gradlew -type f
 
+      - name: APK derle
+        run: |
+          GRADLEW=$(find project -name gradlew -type f | head -n 1)
           if [ -z "$GRADLEW" ]; then
-            echo "HATA: Gradle Wrapper bulunamadı."
+            echo "Gradle Wrapper bulunamadı."
             exit 1
           fi
-
           chmod +x "$GRADLEW"
           cd "$(dirname "$GRADLEW")"
           ./gradlew assembleDebug
-          
+
+      - name: APK dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpotifyHudAndroid-APK
+          path: project/**/build/outputs/apk/debug/*.apk
